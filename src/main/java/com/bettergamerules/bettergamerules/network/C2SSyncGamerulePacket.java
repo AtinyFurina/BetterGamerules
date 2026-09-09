@@ -69,7 +69,9 @@ public class C2SSyncGamerulePacket {
             );
 
             if (success) {
-                Component ruleName = GameruleHelper.getDisplayName(packet.ruleId);
+                // Safe name: translatable for rules we translate, literal fallback
+                // for modded rules (never leaks a raw translation key into chat)
+                Component ruleName = GameruleHelper.getDisplayNameSafe(packet.ruleId);
                 sender.sendSystemMessage(
                         Component.translatable("message.bettergamerules.gamerule_changed",
                                 ruleName, packet.newValue)

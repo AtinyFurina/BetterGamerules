@@ -56,8 +56,19 @@ public class GameruleScreen extends Screen {
     // Cached display names for performance (rebuilt when data/tab changes)
     private Map<String, String> displayNameCache = Map.of();
     private Map<String, String> descriptionCache = Map.of();
+    // Cached translation presence per rule — drives the online-lookup button
+    private Map<String, Boolean> nameTranslatedCache = Map.of();
+
+    // Lookup button rects, rebuilt every render frame (hit-tested in mouseClicked)
+    private final List<RowLayout> rowLayouts = new ArrayList<>();
+    // Hover state recorded during the entry loop, drawn after super.render so
+    // tooltips stay on top of the widgets
+    private String qmHoverRow = null;
+    private String globeHoverRow = null;
 
     private record EntryWidgets(String ruleId, AbstractWidget control, String type) {}
+
+    private record RowLayout(String ruleId, int gx, int gy, int gs) {}
 
     // ===== Init =====
 
@@ -134,12 +145,15 @@ public class GameruleScreen extends Screen {
     private void rebuildDisplayCache() {
         Map<String, String> names = new HashMap<>();
         Map<String, String> descs = new HashMap<>();
+        Map<String, Boolean> translated = new HashMap<>();
         for (String id : allData.keySet()) {
             names.put(id, GameruleHelper.getDisplayNameString(id));
             descs.put(id, GameruleHelper.getDescriptionString(id));
+            translated.put(id, GameruleHelper.hasNameTranslation(id));
         }
         this.displayNameCache = names;
         this.descriptionCache = descs;
+        this.nameTranslatedCache = translated;
     }
 
     /**
@@ -215,6 +229,11 @@ public class GameruleScreen extends Screen {
         int maxScroll = Math.max(0, entries.size() - VISIBLE);
         scroll = GameruleHelper.clamp(scroll, 0, maxScroll);
 
+        // Rebuild per-frame lookup-button rects and reset hover state
+        rowLayouts.clear();
+        qmHoverRow = null;
+        globeHoverRow = null;
+
         // Render each entry
         for (int i = 0; i < entries.size(); i++) {
             EntryWidgets ew = entries.get(i);
@@ -234,13 +253,22 @@ public class GameruleScreen extends Screen {
                 g.fill(px + 4, bgTop, px + PW - 4, bgBottom, bg);
             }
 
-            // Rule name + "?" — only if inside list bounds
+            // Rule name + "?" (+ lookup button) — only if inside list bounds
             if (cardY + 11 >= listTop && cardY + 11 <= listBottom) {
+                // Untranslated rules get an online-lookup button; reserve its width
+                boolean translated = nameTranslatedCache.getOrDefault(ew.ruleId, true);
+                String iconText = "";
+                int gs = 0;
+                if (!translated) {
+                    iconText = Component.translatable("screen.bettergamerules.lookup_icon").getString();
+                    gs = font.width(iconText) + 4;
+                }
+
                 // Use cached display name
                 String nameStr = displayNameCache.getOrDefault(ew.ruleId, ew.ruleId);
                 int nameX = px + 10;
                 int nameY = cardY + 11;
-                int maxNameW = ew.type.equals("bool") ? 206 : 146;
+                int maxNameW = (ew.type.equals("bool") ? 206 : 146) - (translated ? 0 : gs + 4);
                 if (font.width(nameStr) > maxNameW) {
                     nameStr = font.plainSubstrByWidth(nameStr, maxNameW - 10) + "...";
                 }
@@ -255,11 +283,18 @@ public class GameruleScreen extends Screen {
                 int qmBg = hoverQM ? GameruleHelper.COLOR_GRAY_HOVER : GameruleHelper.COLOR_GRAY;
                 g.fill(qmX, qmY, qmX + qmS, qmY + qmS, qmBg);
                 g.drawCenteredString(font, "?", qmX + qmS / 2, qmY + 1, GameruleHelper.COLOR_TEXT_WHITE);
+                if (hoverQM) qmHoverRow = ew.ruleId;
 
-                // Tooltip — rendered after super.render to avoid overdraw
-                if (hoverQM) {
-                    String desc = descriptionCache.getOrDefault(ew.ruleId, "");
-                    g.renderTooltip(font, Component.literal(desc), mx, my);
+                // Online lookup button — after "?", same gray-square style
+                if (!translated) {
+                    int gx = qmX + qmS + 4;
+                    int gy = qmY;
+                    boolean hoverG = mx >= gx && mx <= gx + gs && my >= gy && my <= gy + gs;
+                    int gBg = hoverG ? GameruleHelper.COLOR_GRAY_HOVER : GameruleHelper.COLOR_GRAY;
+                    g.fill(gx, gy, gx + gs, gy + gs, gBg);
+                    g.drawCenteredString(font, iconText, gx + gs / 2, gy + 1, GameruleHelper.COLOR_TEXT_WHITE);
+                    rowLayouts.add(new RowLayout(ew.ruleId, gx, gy, gs));
+                    if (hoverG) globeHoverRow = ew.ruleId;
                 }
             }
 
@@ -283,6 +318,31 @@ public class GameruleScreen extends Screen {
 
         // Renders ALL widgets (buttons, search, entry controls) — Minecraft handles events
         super.render(g, mx, my, pt);
+
+        // Tooltips last, so they draw above the widgets
+        if (qmHoverRow != null) {
+            String desc = descriptionCache.getOrDefault(qmHoverRow, "");
+            g.renderTooltip(font, Component.literal(desc), mx, my);
+        }
+        if (globeHoverRow != null) {
+            g.renderTooltip(font, Component.translatable("screen.bettergamerules.lookup_hint"), mx, my);
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        // Hit-test the lookup buttons before the widget layer. The rects come from
+        // the last render frame; layout only changes on data/tab rebuilds, which
+        // always happen before the next input event.
+        if (button == 0) {
+            for (RowLayout rl : rowLayouts) {
+                if (mx >= rl.gx && mx < rl.gx + rl.gs && my >= rl.gy && my < rl.gy + rl.gs) {
+                    minecraft.setScreen(new TranslationLookupScreen(this, rl.ruleId));
+                    return true;
+                }
+            }
+        }
+        return super.mouseClicked(mx, my, button);
     }
 
     /**

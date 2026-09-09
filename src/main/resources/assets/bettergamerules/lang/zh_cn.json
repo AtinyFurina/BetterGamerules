@@ -165,5 +165,14 @@
   "gamerule.bettergamerules.playersNetherPortalDefaultDelay.desc": "非创造模式玩家通过下界传送门前需等待的游戏刻数。默认80刻（4秒）",
 
   "gamerule.bettergamerules.playersNetherPortalCreativeDelay": "创造模式传送门延迟",
-  "gamerule.bettergamerules.playersNetherPortalCreativeDelay.desc": "创造模式玩家通过下界传送门前的等待时间。默认1刻（瞬间通过）"
+  "gamerule.bettergamerules.playersNetherPortalCreativeDelay.desc": "创造模式玩家通过下界传送门前的等待时间。默认1刻（瞬间通过）",
+
+  "screen.bettergamerules.lookup_title": "在线搜索翻译",
+  "screen.bettergamerules.lookup_mcmod": "MC百科 搜索",
+  "screen.bettergamerules.lookup_curseforge": "CurseForge 搜索",
+  "screen.bettergamerules.lookup_wiki": "Minecraft Wiki 搜索",
+  "screen.bettergamerules.lookup_hint": "该规则暂无翻译，点击搜索在线翻译",
+  "screen.bettergamerules.lookup_icon": "译",
+
+  "gamerule.bettergamerules.no_description": "暂无描述"
 }

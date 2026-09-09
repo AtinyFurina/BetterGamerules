@@ -166,5 +166,14 @@
   "gamerule.bettergamerules.playersNetherPortalDefaultDelay.desc": "Ticks non-creative players must stand in a nether portal before teleporting. Default 80 (4 seconds)",
 
   "gamerule.bettergamerules.playersNetherPortalCreativeDelay": "Nether Portal Creative Delay",
-  "gamerule.bettergamerules.playersNetherPortalCreativeDelay.desc": "Ticks creative players must stand in a nether portal before teleporting. Default 1 (instant)"
+  "gamerule.bettergamerules.playersNetherPortalCreativeDelay.desc": "Ticks creative players must stand in a nether portal before teleporting. Default 1 (instant)",
+
+  "screen.bettergamerules.lookup_title": "Search Translation Online",
+  "screen.bettergamerules.lookup_mcmod": "Search on MC百科",
+  "screen.bettergamerules.lookup_curseforge": "Search on CurseForge",
+  "screen.bettergamerules.lookup_wiki": "Search on Minecraft Wiki",
+  "screen.bettergamerules.lookup_hint": "No translation available for this rule. Click to search online.",
+  "screen.bettergamerules.lookup_icon": "TL",
+
+  "gamerule.bettergamerules.no_description": "No description available"
 }

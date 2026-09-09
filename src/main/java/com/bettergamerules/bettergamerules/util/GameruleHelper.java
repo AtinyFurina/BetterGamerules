@@ -139,29 +139,79 @@ public class GameruleHelper {
 
     /**
      * Get the display name as a resolved string.
-     * Falls back to a formatted version of the rule ID if no translation exists
-     * (handles modded gamerules without translations).
+     * Fallback chain:
+     * 1. Own translation key (gamerule.bettergamerules.<id>)
+     * 2. The rule's standard vanilla-convention key (gamerule.<id>) — resolves from
+     *    the owning mod's language files or installed resource packs (e.g. I18nUpdateMod),
+     *    following the current game language
+     * 3. Formatted rule ID (handles modded gamerules without any translation)
      */
     public static String getDisplayNameString(String ruleId) {
-        String translated = getDisplayName(ruleId).getString();
-        // If the translation key itself is returned (missing translation),
-        // format the rule ID as a readable fallback
-        if (translated.equals(TRANSLATION_PREFIX + ruleId)) {
-            return formatRuleId(ruleId);
-        }
-        return translated;
+        String ownKey = TRANSLATION_PREFIX + ruleId;
+        String own = Component.translatable(ownKey).getString();
+        if (!own.equals(ownKey)) return own;
+
+        String standardKey = "gamerule." + ruleId; // GameRules.Key.getDescriptionId()
+        String standard = Component.translatable(standardKey).getString();
+        if (!standard.equals(standardKey)) return standard;
+
+        return formatRuleId(ruleId);
     }
 
     /**
      * Get the description as a resolved string.
-     * Falls back to a generic message for modded rules without translations.
+     * Fallback chain:
+     * 1. Own description key (<id>.desc)
+     * 2. Standard vanilla-convention description key (gamerule.<id>.description)
+     * 3. Localized "no description" message
      */
     public static String getDescriptionString(String ruleId) {
-        String translated = getDescription(ruleId).getString();
-        if (translated.equals(TRANSLATION_PREFIX + ruleId + ".desc")) {
-            return "No description available";
+        String ownKey = TRANSLATION_PREFIX + ruleId + ".desc";
+        String own = Component.translatable(ownKey).getString();
+        if (!own.equals(ownKey)) return own;
+
+        String standardKey = "gamerule." + ruleId + ".description";
+        String standard = Component.translatable(standardKey).getString();
+        if (!standard.equals(standardKey)) return standard;
+
+        return Component.translatable("gamerule.bettergamerules.no_description").getString();
+    }
+
+    /**
+     * Whether a display name resolves from our own keys or the standard
+     * vanilla-convention key (in the current game language).
+     * Used by the UI to decide whether to show the online-lookup button.
+     */
+    public static boolean hasNameTranslation(String ruleId) {
+        String ownKey = TRANSLATION_PREFIX + ruleId;
+        if (!Component.translatable(ownKey).getString().equals(ownKey)) return true;
+        String standardKey = "gamerule." + ruleId;
+        return !Component.translatable(standardKey).getString().equals(standardKey);
+    }
+
+    /**
+     * Chat-safe display name component.
+     * Returns the translatable component when our own key exists (each client
+     * localizes it in its own language); otherwise returns the server-resolved
+     * literal so modded rules never leak a raw translation key into chat.
+     */
+    public static Component getDisplayNameSafe(String ruleId) {
+        String ownKey = TRANSLATION_PREFIX + ruleId;
+        if (!Component.translatable(ownKey).getString().equals(ownKey)) {
+            return Component.translatable(ownKey);
         }
-        return translated;
+        return Component.literal(getDisplayNameString(ruleId));
+    }
+
+    /**
+     * Extract the namespace of a rule ID (text before the first '.' or ':').
+     * Returns null for un-namespaced ids (e.g. vanilla-style "doFireTick").
+     */
+    public static String getRuleNamespace(String ruleId) {
+        int dot = ruleId.indexOf('.');
+        int colon = ruleId.indexOf(':');
+        int cut = dot < 0 ? colon : (colon < 0 ? dot : Math.min(dot, colon));
+        return cut > 0 ? ruleId.substring(0, cut) : null;
     }
 
     /**
