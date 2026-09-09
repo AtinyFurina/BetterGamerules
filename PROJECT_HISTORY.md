@@ -80,6 +80,7 @@ GameruleScreen (Screen)
 | `GameruleHelper.java` | 规则数据收集、翻译、范围映射、类型检测 |
 | `GameruleScreen.java` | 主界面，整合所有 UI 逻辑 |
 | `CustomizeRulesScreen.java` | 自定义简易模式规则列表 |
+| `TranslationLookupScreen.java` | 未翻译规则在线搜索（MC百科/CurseForge/Wiki） |
 | `RuleToggleButton.java` | 布尔规则开关控件（56×16 原版风格按钮） |
 | `RuleNumberWidget.java` | 数值规则滑块+输入框（116×18） |
 | `SearchTextBox.java` | 高级模式搜索框 |
@@ -115,6 +116,7 @@ GameruleScreen (Screen)
 2.1.7  命令修改方块上限输入框加宽 + 标题调整
 2.1.8  删除标题
 release-1.0.0  正式发布：双语 README + MIT 协议 + GitHub 上传
+1.2.0  动态翻译模组规则 + 在线查翻译入口
 ```
 
 ---
@@ -187,3 +189,38 @@ release-1.0.0  正式发布：双语 README + MIT 协议 + GitHub 上传
 - GitHub Release：[v1.1.0](https://github.com/AtinyFurina/BetterGamerules/releases/tag/v1.1.0)
 - 上传 JAR：`bettergamerules-1.1.0.jar`（51 KB）
 - 更新 README.md、CHANGELOG.md、MOD_DESCRIPTION.md
+
+---
+
+## v1.2.0：动态翻译模组规则 + 在线查翻译（2026-09-09）
+
+### 背景
+
+社区建议：支持将其他模组特有的游戏规则翻译成中文（动态翻译）。最初考虑内置翻译数据库或扫描模组 jar 提取 zh_cn 语言文件，最终采纳「直接复用游戏 I18n 系统」的方案——比内置库更简单、零维护。
+
+### 核心决策
+
+| 决策 | 理由 |
+|------|------|
+| 复用标准翻译键 `gamerule.<规则ID>`（即 `GameRules.Key.getDescriptionId()`） | 无需解析、无需扫描 jar：所装模组自带语言文件、I18nUpdateMod 等翻译资源包都被游戏 I18n 自动加载，`Component.translatable` 直接命中 |
+| 跟随游戏语言，不强制中文 | 用户确认的定位；英文客户端下回退到模组自己的 en_us 译名 |
+| 不做内置翻译库 | 用户确认；I18n 回退已覆盖「模组自带 zh_cn」场景，其余由在线查找入口兜底 |
+| 查找按钮图标用语言键（中文「译」/ 英文「TL」）而非 🌐 emoji | MC 1.20.1 默认字体无 emoji 字形，会渲染成方框；语言键可本地化且必可渲染 |
+| 按钮宽度按图标文本宽度动态计算 | 「译」8px 与「TL」12px 宽度不同，固定宽度会导致截断或浪费 |
+| 名称截断宽度条件化（无查找按钮 206/146，有按钮减去 gs+4） | 避免名称+问号+查找按钮与右侧控件重叠 |
+
+### 实现要点
+
+- **名称回退链**：自有键 `gamerule.bettergamerules.<id>` → 标准键 `gamerule.<id>` → `formatRuleId` 格式化兜底
+- **描述回退链**：自有键 `.desc` → 标准键 `.description` → 本地化「暂无描述」
+- **查找按钮命中测试**：每帧 render 重建 `rowLayouts`（按钮矩形列表），`mouseClicked` 中先于 `super.mouseClicked` 命中并 `return true` 消费点击——与控件事件层互不干扰
+- **tooltip 层级修复**：原代码注释声称 tooltip 在 `super.render` 之后绘制，实际在循环内提前绘制、会被控件覆盖；现记录悬停行、统一在 `super.render` 之后绘制
+- **聊天消息修复**：`getDisplayNameSafe()` —— 自有键存在返回 translatable（客户端各自本地化），否则返回服务器端已解析的字面量，模组规则不再泄漏原始 key
+- **查找界面持 parent 引用**：关闭/Esc 回到 GameruleScreen（复用 CustomizeRulesScreen 模式），点击搜索后界面保持打开，可连点多个站点
+
+### 待验证事项
+
+- 三个搜索 URL 格式中,MC百科已由用户实测确认为 `search.mcmod.cn/s?key=<q>&site=&filter=0&mold=1`(高级搜索);CurseForge 与 Minecraft Wiki 两个 URL 发布前需实测。MC百科采用高级搜索(filter=0&mold=1),简单搜索搜不到内容(社区反馈)
+- 界面打开期间 F3+T 重载语言/资源包会使名称缓存陈旧，重开界面即恢复（已知限制，不修复）
+- I18nUpdateMod 类资源包通常只覆盖名称、不覆盖描述，模组规则描述常显示「暂无描述」——属预期
+

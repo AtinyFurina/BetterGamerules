@@ -1,6 +1,6 @@
 # BetterGamerules — 游戏规则快速修改器
 
-> Minecraft Forge 1.20.1 模组 | MOD ID: `bettergamerules` | v1.1.0
+> Minecraft Forge 1.20.1 模组 | MOD ID: `bettergamerules` | v1.2.0
 
 按下 **Ctrl+G**，所有游戏规则一目了然。不用再记指令、不用翻 wiki，全部可视化操作。同时支持原版和模组添加的游戏规则。
 
@@ -11,6 +11,8 @@
 - **简易模式** — 你最常用的 12 条规则集中显示。开关类规则一键切换，数值类规则同时提供滑块（快速拖动）和输入框（精确输入），双向实时同步。
 - **高级模式** — 列出全部游戏规则，支持实时搜索。可按规则 ID 或名称筛选。
 - **模组规则兼容** — 不仅支持 47 条原版规则，其他模组添加的自定义规则也能正常显示和编辑。未知规则自动获得合理滑块范围和格式化名称。
+- **动态翻译模组规则** — 自动复用标准翻译键 `gamerule.<规则ID>`，所装模组自带的中文语言文件、I18nUpdateMod 等翻译资源包的译名都会被直接采用，跟随游戏语言。
+- **在线查翻译** — 完全没有翻译的规则旁有小按钮，点击弹出搜索界面，一键打开浏览器搜索 MC百科 / CurseForge / Minecraft Wiki。
 - **原版风格界面** — 采用 Minecraft 1.19.3+ 的现代 UI 风格。半透明深色面板、滚动卡片式布局、原生 tooltip 提示。
 - **自定义规则列表** — 自由增减简易模式中显示的规则，配置重启后保留。
 - **帮助提示** — 每条规则名旁有 `?` 按钮，鼠标悬停即显示规则用途说明。
@@ -32,7 +34,7 @@
 ## 安装方法
 
 1. 安装 Minecraft Forge 1.20.1（47.3.0+）
-2. 下载 `bettergamerules-1.1.0.jar`
+2. 下载 `bettergamerules-1.2.0.jar`
 3. 放入 `.minecraft/mods/` 文件夹
 4. 启动游戏，按 Ctrl+G 即可
 
@@ -56,7 +58,7 @@ GitHub：https://github.com/AtinyFurina/BetterGamerules
 
 # BetterGamerules — In-game Gamerule Editor
 
-> Minecraft Forge 1.20.1 Mod | MOD ID: `bettergamerules` | v1.1.0
+> Minecraft Forge 1.20.1 Mod | MOD ID: `bettergamerules` | v1.2.0
 
 Press **Ctrl+G** and every game rule is at your fingertips — vanilla or modded. No commands, no wiki, all visual.
 
@@ -67,6 +69,8 @@ Press **Ctrl+G** and every game rule is at your fingertips — vanilla or modded
 - **Simple Mode** — Your 12 most-used rules at a glance. One-click toggle for booleans, slider + precise input for integers, bidirectionally synced.
 - **Advanced Mode** — All game rules with real-time search. Filter by rule ID or display name.
 - **Modded Rule Support** — Works with 47 vanilla rules AND any gamerule added by other mods. Unknown rules get dynamic slider ranges and auto-formatted display names.
+- **Dynamic Modded Translations** — Automatically reuses the standard `gamerule.<id>` translation key: language files shipped by mods themselves or by translation resource packs (e.g. I18nUpdateMod) apply in-game, following your game language.
+- **Online Translation Lookup** — Rules with no translation at all get a lookup button that opens a search screen with one-click entries for MC百科, CurseForge, and Minecraft Wiki in your system browser.
 - **Vanilla-Style UI** — Modern Minecraft aesthetic (1.19.3+ era). Semi-transparent dark panel, scrollable card layout, native tooltips.
 - **Customizable** — Pick which rules appear in Simple Mode. Your list persists across restarts.
 - **Help Tooltips** — Hover the `?` icon next to any rule name to see what it does.
@@ -88,7 +92,7 @@ Press **Ctrl+G** and every game rule is at your fingertips — vanilla or modded
 ## Install
 
 1. Install Minecraft Forge 1.20.1 (47.3.0+)
-2. Download `bettergamerules-1.1.0.jar`
+2. Download `bettergamerules-1.2.0.jar`
 3. Place in `.minecraft/mods/`
 4. Launch and press Ctrl+G
 
