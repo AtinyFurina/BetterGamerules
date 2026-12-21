@@ -46,7 +46,7 @@
 
 ## 许可证
 
-MIT 开源协议 — 可自由使用、修改和分发。
+MITNC-1.0（MIT + No Claude）— 详见 [LICENSE](LICENSE)。
 
 ## 作者
 
@@ -104,7 +104,7 @@ Press **Ctrl+G** and every game rule is at your fingertips — vanilla or modded
 
 ## License
 
-MIT — Free to use, modify, and distribute.
+MITNC-1.0 (MIT + No Claude) — see [LICENSE](LICENSE) for details.
 
 ## Author
 

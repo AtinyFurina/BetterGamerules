@@ -6,7 +6,7 @@
   <img src="https://img.shields.io/badge/Minecraft-1.20.1-green?style=flat-square" alt="MC 1.20.1">
   <img src="https://img.shields.io/badge/Forge-47.3.0+-orange?style=flat-square" alt="Forge 47+">
   <img src="https://img.shields.io/badge/Java-17-blue?style=flat-square" alt="Java 17">
-  <img src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square" alt="MIT">
+  <img src="https://img.shields.io/badge/License-MITNC--1.0-red?style=flat-square" alt="MITNC-1.0">
   <img src="https://img.shields.io/badge/Version-1.2.0-5b8731?style=flat-square" alt="v1.2.0">
 </p>
 
@@ -53,7 +53,7 @@
 
 ## License
 
-MIT — see [LICENSE](LICENSE) for details.
+MITNC-1.0 (`LicenseRef-MITNC-1.0`) — see [LICENSE](LICENSE) for details.
 
 ---
 
